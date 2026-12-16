@@ -1,0 +1,98 @@
+# Your blog's editor. Open yoursite/admin on your phone to post.
+# The ONLY line you need to change is `repo` below (your GitHub username, twice).
+
+backend:
+  name: github
+  repo: Urbsdesign/urbsdesign.github.io
+  branch: main
+  commit_messages:
+    create: "New post: {{slug}}"
+    update: "Edit post: {{slug}}"
+    delete: "Delete post: {{slug}}"
+    uploadMedia: "Upload {{path}}"
+    deleteMedia: "Delete {{path}}"
+
+# Where photos go in the site
+media_folder: /media/posts
+public_folder: /media/posts
+
+# Every photo is shrunk and re-saved as WebP on your phone BEFORE it's uploaded.
+# Re-saving drops the hidden data phones put in photos (like the GPS location where
+# you took it), so it never reaches your site or your GitHub.
+media_libraries:
+  default:
+    config:
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 2000
+          height: 2000
+
+collections:
+  - name: posts
+    label: Posts
+    label_singular: Post
+    description: Pick a thread, give it a title and a short description, then add text and photos in any order.
+    folder: /content/posts
+    format: json
+    create: true
+    delete: true
+    slug: "{{year}}{{month}}{{day}}-{{uuid_shorter}}"
+    summary: "{{title}} · {{thread}}"
+    sortable_fields: [date, title, thread]
+    fields:
+      - name: thread
+        label: Thread
+        widget: select
+        options:
+          - { label: Coffee exploration, value: coffee }
+          - { label: What's up, value: me }
+          - { label: Creative ideas, value: creative }
+          - { label: Meditations, value: meditations }
+        default: coffee
+
+      - name: title
+        label: Title
+        widget: string
+        hint: e.g. "Vanilla cortado"
+        pattern: ['^.{1,90}$', 'Give it a title (under 90 characters)']
+
+      - name: description
+        label: Short description
+        widget: text
+        hint: The few lines that show on the feed and at the top of the post.
+        pattern: ['^[\s\S]{1,600}$', 'Write a short description (up to 600 characters)']
+
+      - name: body
+        label: More (optional)
+        label_singular: block
+        widget: list
+        required: false
+        hint: Stack text and photos in any order. Tap "Add block" and pick Text, Photos or Video link.
+        types:
+          - name: text
+            label: Text
+            widget: object
+            summary: "{{fields.text}}"
+            fields:
+              - { name: text, label: Text, widget: text }
+          - name: photos
+            label: Photos
+            widget: object
+            fields:
+              - { name: photos, label: Photos, widget: image, multiple: true, max: 10, hint: "Swipe-through row of photos. The first photos in your post also show on the feed." }
+          - name: video
+            label: Video link
+            widget: object
+            fields:
+              - name: url
+                label: YouTube or Vimeo link
+                widget: string
+                hint: Videos aren't uploaded here; that keeps your site fast and your location private.
+                pattern: ['^https://(www\.)?(youtube\.com/(watch\?v=|shorts/)|youtu\.be/|vimeo\.com/)[A-Za-z0-9_\-?=&/]+$', 'Use a YouTube or Vimeo link']
+
+      - name: date
+        label: Date
+        widget: datetime
+        default: "{{now}}"

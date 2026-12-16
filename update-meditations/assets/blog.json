@@ -1,0 +1,107 @@
+{
+ "threads": [
+  {
+   "id": "creative",
+   "title": "CREATIVE IDEAS",
+   "icon": "assets/threads/icon-creative.svg",
+   "color": "violet",
+   "anim": "assets/threads/anim-creative.json",
+   "tab": "CREATIVE",
+   "blog": "orange",
+   "order": 3
+  },
+  {
+   "id": "coffee",
+   "title": "COFFEE EXPLORATION",
+   "icon": "assets/threads/icon-coffee.svg",
+   "color": "pink",
+   "anim": "assets/threads/anim-coffee.json",
+   "tab": "COFFEE",
+   "blog": "violet",
+   "order": 1
+  },
+  {
+   "id": "me",
+   "title": "WHAT’S UP WITH ME",
+   "icon": "assets/threads/icon-me.svg",
+   "color": "amber",
+   "glow": 0.2,
+   "anim": "assets/threads/anim-me.json",
+   "tab": "WHAT’S UP",
+   "blog": "blue",
+   "order": 2
+  },
+  {
+   "id": "meditations",
+   "title": "MEDITATIONS",
+   "icon": "assets/threads/icon-meditations.svg",
+   "color": "pink",
+   "anim": "assets/threads/anim-meditations.json",
+   "tab": "MEDITATIONS",
+   "blog": "pink",
+   "order": 4
+  }
+ ],
+ "posts": [
+  {
+   "id": "20261212-vanilla-cortado",
+   "thread": "coffee",
+   "title": "Vanilla cortado",
+   "date": "2026-12-12",
+   "time": "08:15",
+   "description": "This is a cortado with only 15 grams of syrup, I pulled the shot for 35 seconds.\n\nThe pour was solid, but not great. Thoughts?",
+   "photos": [],
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Sample post. Delete me from /admin once you've made a real one."
+    }
+   ]
+  },
+  {
+   "id": "20261210-what-ive-been-working-on",
+   "thread": "me",
+   "title": "What I've been working on",
+   "date": "2026-12-10",
+   "time": "19:00",
+   "description": "A quick update on the projects on my desk this month.",
+   "photos": [],
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Sample post. Delete me from /admin once you've made a real one."
+    }
+   ]
+  },
+  {
+   "id": "20261208-bible-thoughts",
+   "thread": "me",
+   "title": "Bible thoughts",
+   "date": "2026-12-08",
+   "time": "07:30",
+   "description": "A few things that stuck with me this week.",
+   "photos": [],
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Sample post. Delete me from /admin once you've made a real one."
+    }
+   ]
+  },
+  {
+   "id": "20261205-storyboarding-with-index-cards",
+   "thread": "creative",
+   "title": "Storyboarding with index cards",
+   "date": "2026-12-05",
+   "time": "12:00",
+   "description": "Why I plan every short film on index cards first.",
+   "photos": [],
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Sample post. Delete me from /admin once you've made a real one."
+    }
+   ]
+  }
+ ]
+}
