@@ -263,6 +263,7 @@ canvas.wind {
   overflow: hidden;
   background: #d9d9d9;
   box-shadow: 0 18px 40px #0008;
+  scroll-snap-stop: always;   /* one card per swipe: a swipe always stops at the next card */
 }
 .fan img {
   width: 100%;
@@ -412,6 +413,7 @@ canvas.wind {
   justify-items: center;
   text-align: center;
   color: var(--c);
+  scroll-snap-stop: always;   /* one card per swipe: a swipe always stops at the next card */
 }
 .thread .go {
   display: grid;

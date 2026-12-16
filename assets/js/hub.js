@@ -44,6 +44,46 @@ addEventListener('resize', () => { cancelAnimationFrame(anim?.raf); anim = null;
 deck.addEventListener('scroll', () => { if (!anim && !touch) setCur(Math.round(deck.scrollTop / pageH())); }, { passive: true });
 setCur(0);
 
+/* sideways sliders (work cards, neon signs): one card per swipe, always landing exactly on the next card */
+class Pager {
+  constructor(el) {
+    this.el = el; this.raf = 0;
+    el.style.scrollSnapType = 'none';            // we place the cards ourselves (the CSS snap stays as a fallback)
+    el.style.touchAction = 'none';               // swipes on a slider are handled below
+    let spent = false, acc = 0, lastWheel = 0;   // trackpad: one card per sideways swipe, its momentum ignored
+    el.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now - lastWheel > 220) { spent = false; acc = 0; }
+      lastWheel = now;
+      if (spent) return;
+      acc += e.deltaX;
+      if (Math.abs(acc) >= 18) { spent = true; this.go(this.index() + Math.sign(acc)); acc = 0; }
+    }, { passive: false });
+  }
+  stops() {                                       // where each card lines up, without repeats at the far end
+    const items = [...this.el.children]; if (!items.length) return [0];
+    const base = items[0].offsetLeft, max = this.el.scrollWidth - this.el.clientWidth, out = [];
+    for (const it of items) { const v = Math.max(0, Math.min(max, it.offsetLeft - base)); if (!out.length || v - out[out.length - 1] > 2) out.push(v); }
+    return out;
+  }
+  index(x = this.el.scrollLeft) {
+    const s = this.stops(); let best = 0;
+    s.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(s[best] - x)) best = i; });
+    return best;
+  }
+  go(i, ms = 420) {
+    const s = this.stops(); i = Math.max(0, Math.min(s.length - 1, i));
+    cancelAnimationFrame(this.raf);
+    const el = this.el, from = el.scrollLeft, dist = s[i] - from, t0 = performance.now();
+    if (reduce || Math.abs(dist) < 1) { el.scrollLeft = s[i]; return; }
+    const stepF = now => { const t = Math.min(1, (now - t0) / ms); el.scrollLeft = from + dist * (1 - (1 - t) ** 3); if (t < 1) this.raf = requestAnimationFrame(stepF); };
+    this.raf = requestAnimationFrame(stepF);
+  }
+}
+const pagers = new Map([...document.querySelectorAll('.fan, .threads')].map(el => [el, new Pager(el)]));
+
 /* wheel and trackpad: the first push of a gesture turns the page; the rest of that gesture (trackpad inertia) is ignored */
 let spent = false, acc = 0, lastWheel = 0;
 deck.addEventListener('wheel', e => {
@@ -62,12 +102,21 @@ deck.addEventListener('touchstart', e => {
   if (e.touches.length !== 1) { touch = null; return; }
   cancelAnimationFrame(anim?.raf); anim = null;
   const t = e.touches[0];
-  touch = { x: t.clientX, y: t.clientY, top: deck.scrollTop, axis: null, t0: performance.now(), trail: [[performance.now(), t.clientY]] };
+  const car = pagers.get(e.target.closest('.fan, .threads'));
+  if (car) cancelAnimationFrame(car.raf);
+  touch = { x: t.clientX, y: t.clientY, top: deck.scrollTop, axis: null, t0: performance.now(), trail: [[performance.now(), t.clientY]],
+            car, left: car ? car.el.scrollLeft : 0, idx: car ? car.index() : 0, xtrail: [[performance.now(), t.clientX]] };
 }, { passive: true });
 deck.addEventListener('touchmove', e => {
   if (!touch) return;
   const t = e.touches[0], dx = t.clientX - touch.x, dy = t.clientY - touch.y, now = performance.now();
   if (!touch.axis && Math.hypot(dx, dy) > 8) touch.axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
+  if (touch.axis === 'x' && touch.car) {          // follow the finger sideways
+    touch.xtrail.push([now, t.clientX]);
+    while (touch.xtrail.length > 2 && now - touch.xtrail[0][0] > 100) touch.xtrail.shift();
+    touch.car.el.scrollLeft = touch.left - dx;
+    return;
+  }
   if (touch.axis !== 'y') return;
   touch.trail.push([now, t.clientY]);
   while (touch.trail.length > 2 && now - touch.trail[0][0] > 100) touch.trail.shift();   // keep the last ~0.1 s of movement
@@ -77,6 +126,18 @@ deck.addEventListener('touchmove', e => {
   deck.scrollTop = Math.max(0, Math.min(max, top));
 }, { passive: true });
 deck.addEventListener('touchend', () => {
+  if (touch && touch.axis === 'x' && touch.car) {  // let go: settle on the next card (or back), never further than one
+    const { car, xtrail: tr } = touch, a = tr[0], z = tr[tr.length - 1];
+    const v = (z[1] - a[1]) / Math.max(16, z[0] - a[0]);
+    const w = (car.el.firstElementChild?.getBoundingClientRect().width || car.el.clientWidth) || 1;
+    const moved = (car.el.scrollLeft - touch.left) / w, quick = performance.now() - touch.t0 < 350;
+    const flick = Math.abs(v) > .25 || (quick && Math.abs(moved) > .05);
+    let dir = 0;
+    if (moved > .2 || (flick && moved > .02)) dir = 1;
+    else if (moved < -.2 || (flick && moved < -.02)) dir = -1;
+    const from = touch.idx; touch = null; car.go(from + dir);
+    return;
+  }
   if (!touch || touch.axis !== 'y') { touch = null; return; }
   const tr = touch.trail, a = tr[0], z = tr[tr.length - 1];
   const v = (z[1] - a[1]) / Math.max(16, z[0] - a[0]);          // finger speed over the last moment (px/ms)
@@ -100,7 +161,7 @@ addEventListener('keydown', e => {
 /* ---------- work cards: a plain sideways swipe ---------- */
 const fan = document.getElementById('fan');
 fan.innerHTML = WORK.map(w => `<figure>${w.img ? `<img src="${w.img}" alt="${w.t}"><figcaption>${w.t}</figcaption>` : `<div class="soon">${w.t}</div>`}</figure>`).join('');
-const step = d => { const f = fan.firstElementChild; fan.scrollBy({ left: d * (f.offsetWidth + parseFloat(getComputedStyle(fan).columnGap || 0)), behavior: reduce ? 'auto' : 'smooth' }); };
+const step = d => { const pg = pagers.get(fan); pg.go(pg.index() + d); };
 
 /* ---------- sign: a few letters on the Japanese tag buzz off and on, each on its own rhythm ---------- */
 {
@@ -138,6 +199,13 @@ const step = d => { const f = fan.firstElementChild; fan.scrollBy({ left: d * (f
         if (a.kind === 'coffee') {   // the unlit glass tubes of the steam stay faintly visible, like a neon sign that's switched off
           const line = sm => 'M' + sm.pts.map(p => p.join(',')).join(' L');
           pre = ['d1', 'd2'].map(n => `<path d="${esc(P[n])}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.4"/>`).join('') + a.smoke.map(sm => `<path d="${line(sm)}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="${sm.w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${line(sm)}" fill="none" stroke="#0b0710" stroke-width="${sm.w - 3.5}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+        }
+        if (a.kind === 'halo') {     // the cross stays lit; the halo sweeps on around it like a loading ring, in the blog's neon orange
+          const [cx, cy] = a.center;
+          lit = path(P.cross)
+            + `<mask id="${id}-sweep" maskUnits="userSpaceOnUse" x="-50" y="-50" width="500" height="500"><path data-p="sweep" data-c="${cx},${cy}" fill="#fff" d=""/></mask>`
+            + `<g data-p="halo" mask="url(#${id}-sweep)"><path d="${esc(P.halo)}" style="fill:var(--amber)" fill-rule="evenodd"/></g>`;
+          pre = `<path d="${esc(P.halo)}" fill="none" style="stroke:var(--amber)" stroke-opacity=".35" stroke-width="1.4"/>`;   // the unlit tube, faintly visible
         }
         if (a.kind === 'eyes') {
           lit = path(P.base) + a.rings.map(path).join('');
@@ -407,7 +475,7 @@ const signAnim = (() => {
     if (svgs.length === seen && cached) return cached;
     seen = svgs.length; smokeBoxes = null;
     const q = (k, n) => box.querySelector(`svg[data-kind="${k}"] [data-p="${n}"]`);
-    cached = { frame: q('frames', 'frame'), a: q('frames', 'a'), b: q('frames', 'b'), liquid: q('coffee', 'liquid'), d1: q('coffee', 'd1'), d2: q('coffee', 'd2'),
+    cached = { sweep: q('halo', 'sweep'), halo: q('halo', 'halo'), frame: q('frames', 'frame'), a: q('frames', 'a'), b: q('frames', 'b'), liquid: q('coffee', 'liquid'), d1: q('coffee', 'd1'), d2: q('coffee', 'd2'),
       smoke: [...box.querySelectorAll('svg[data-kind="coffee"] [data-smoke]')].map(el => ({ el, pts: JSON.parse(el.dataset.smoke) })), pupils: [...box.querySelectorAll('svg[data-kind="eyes"] [data-p="pupil"]')] };
     return cached;
   }
@@ -427,6 +495,17 @@ const signAnim = (() => {
     });
     // coffee: the surface stays still; the two drips light up like neon, before the steam
     [p.d1, p.d2].forEach((el, i) => { if (el) el.setAttribute('opacity', neon(.3 + i * .45) ? 1 : 0); });
+    // halo: sweeps round from the top like a loading ring (in steps, on twos), stutters as it catches, holds, then switches off
+    if (p.sweep) {
+      const [cx, cy] = p.sweep.dataset.c.split(',').map(Number), R = 400;
+      const t = Math.floor(cyc * 12) / 12, fill = Math.max(0, Math.min(1, (t - .4) / 1.3));
+      if (fill >= 1) p.sweep.setAttribute('d', 'M-50,-50H450V450H-50Z');
+      else {
+        const ang = -Math.PI / 2 + fill * 2 * Math.PI, x = cx + R * Math.cos(ang), y = cy + R * Math.sin(ang);
+        p.sweep.setAttribute('d', fill <= 0 ? '' : `M${cx},${cy}L${cx},${cy - R}A${R},${R} 0 ${fill > .5 ? 1 : 0} 1 ${x.toFixed(1)},${y.toFixed(1)}Z`);
+      }
+      p.halo.setAttribute('opacity', cyc < 3.9 && neon(1.7) || (cyc >= .4 && cyc < 1.7) ? 1 : 0);
+    }
     // eyes: like the frames of a neon sign, one pupil position is lit at a time and it jumps to the next with a hard cut
     // (a split second dark in between, the way a sign's circuits switch over)
     if (p.pupils.length) {

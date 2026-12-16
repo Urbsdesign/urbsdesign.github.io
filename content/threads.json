@@ -3,7 +3,6 @@
     {
       "id": "creative",
       "title": "CREATIVE IDEAS",
-      "jp": "クリエイティブ",
       "icon": "assets/threads/icon-creative.svg",
       "color": "violet",
       "anim": "assets/threads/anim-creative.json",
@@ -14,7 +13,6 @@
     {
       "id": "coffee",
       "title": "COFFEE EXPLORATION",
-      "jp": "コーヒー",
       "icon": "assets/threads/icon-coffee.svg",
       "color": "pink",
       "anim": "assets/threads/anim-coffee.json",
@@ -25,7 +23,6 @@
     {
       "id": "me",
       "title": "WHAT’S UP WITH ME",
-      "jp": "わたし",
       "icon": "assets/threads/icon-me.svg",
       "color": "amber",
       "glow": 0.2,
@@ -33,6 +30,16 @@
       "tab": "WHAT’S UP",
       "blog": "blue",
       "order": 2
+    },
+    {
+      "id": "meditations",
+      "title": "MEDITATIONS",
+      "icon": "assets/threads/icon-meditations.svg",
+      "color": "pink",
+      "anim": "assets/threads/anim-meditations.json",
+      "tab": "MEDITATIONS",
+      "blog": "pink",
+      "order": 4
     }
   ]
 }

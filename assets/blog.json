@@ -30,6 +30,16 @@
    "tab": "WHAT’S UP",
    "blog": "blue",
    "order": 2
+  },
+  {
+   "id": "meditations",
+   "title": "MEDITATIONS",
+   "icon": "assets/threads/icon-meditations.svg",
+   "color": "pink",
+   "anim": "assets/threads/anim-meditations.json",
+   "tab": "MEDITATIONS",
+   "blog": "pink",
+   "order": 4
   }
  ],
  "posts": [

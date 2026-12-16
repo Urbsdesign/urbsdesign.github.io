@@ -49,6 +49,7 @@ collections:
           - { label: Coffee exploration, value: coffee }
           - { label: What's up, value: me }
           - { label: Creative ideas, value: creative }
+          - { label: Meditations, value: meditations }
         default: coffee
 
       - name: title
