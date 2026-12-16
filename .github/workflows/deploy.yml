@@ -1,0 +1,53 @@
+# Publishes the site every time something changes (like a new post from /admin).
+# Takes about a minute. Watch it under the "Actions" tab on GitHub.
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      # Each outside step is pinned to an exact, reviewed version (the long code), not a tag that could be moved
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the blog from your posts
+        run: node scripts/build.mjs
+
+      - name: Put together only the public files
+        run: |
+          mkdir _site
+          cp -r index.html thread.html post.html privacy.html assets media admin _site/
+          # content/ (raw posts), scripts/ and this workflow are not published
+
+      - name: Strip hidden photo data (location, camera, etc.)
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y libimage-exiftool-perl >/dev/null
+          if exiftool -q -q -r -if '$GPSLatitude or $GPSPosition' -p '$Directory/$FileName' media | grep .; then
+            echo "::error::The photos listed above still have a location stored in them in your GitHub files. They're cleaned on the live site, but delete and re-upload them through /admin to remove the location from GitHub too."
+          fi
+          exiftool -q -r -all= -overwrite_original -ext jpg -ext jpeg -ext png -ext webp -ext gif -ext avif _site/media || true
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
