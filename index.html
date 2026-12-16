@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>My creative hub</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/hub.css">
+</head>
+<body>
+<!--
+  ===================================================================
+  MY CREATIVE HUB: the home page.
+
+  This file holds the words, links and order of the five slides.
+    Styles (colours, fonts, sizes, positions) ... assets/css/hub.css
+    Work cards and the ticker schedule ......... assets/js/settings.js
+    Blog threads and posts ..................... edit them from /admin on your phone
+  See EDITING.md for a full guide.
+  ===================================================================
+-->
+
+<main id="deck">
+
+  <!-- ============ SLIDE 1 · INTRO ============ -->
+  <section class="card" id="hi" aria-label="Intro">
+    <div class="art" aria-hidden="true">
+      <div class="head">
+        <!-- The spinning ring of words. Edit the words between <textPath ...> and </textPath>.
+             If you make it much longer or shorter, adjust textLength (now 1238) so it still wraps once around. -->
+        <svg class="ring" viewBox="0 0 337 343" aria-hidden="true"><path id="arc" d="M-20,172 a200,200 0 1 1 400,0 a200,200 0 1 1 -400,0" fill="none"/><text font-size="40"><textPath href="#arc" startOffset="0" textLength="1238" lengthAdjust="spacing">WEB DESIGNER * NASHVILLE * HOME BARISTA * PHOTOGRAPHER *</textPath></text></svg>
+        <img class="face" src="assets/img/face-noeyes.svg" alt="">
+        <span data-art="heroEyes"></span>  <!-- the moving eyes (drawn by assets/js/art.js) -->
+      </div>
+    </div>
+    <div class="blue">
+      <div class="wrap">
+        <p class="lbl">URBSDESIGN CO</p>
+        <h1>Hi! I’m Spencer and this is my creative hub</h1>
+        <button class="btn" data-go="1">TAP TO EXPLORE</button>   <!-- data-go="1" jumps to slide 2 -->
+      </div>
+      <span class="hint" aria-hidden="true">SWIPE ↓</span>
+    </div>
+  </section>
+
+
+  <!-- ============ SLIDE 2 · MY WORK ============ -->
+  <section class="card" id="work" aria-label="My work">
+    <div class="wrap">
+      <p class="lbl">.MY-WORK</p>
+      <h2>See what<br>I’ve created</h2>
+      <p class="lbl sub">(&amp; ASSISTED ON)</p>
+      <!-- the cards are listed in assets/js/settings.js (WORK) -->
+      <div class="fan" id="fan" aria-roledescription="carousel"></div>
+      <div class="row">
+        <a class="btn" href="#work">SEE ALL MY WORK</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============ SLIDE 3 · MY BLOG ============ -->
+  <section class="card" id="blog" aria-label="My blog">
+    <div class="wrap">
+      <p class="lbl">.MY-BLOG</p>
+      <h2 id="blogTitle">Operator<br>entries</h2>
+      <!-- the Japanese sign writes itself from the title above (data-jp="#blogTitle") -->
+      <span class="tag" id="tag" lang="ja" data-jp="#blogTitle">オペレーターエントリー</span>
+      <p class="desc">FOLLOW A THREAD TO SEE WHAT IM UP TO =)</p>
+      <!-- the neon signs come from your blog threads (edit them in /admin) -->
+      <div class="threads" id="threads" aria-live="polite"></div>
+      <a class="btn" href="thread.html">SEE ALL THREADS</a>
+    </div>
+  </section>
+
+
+  <!-- ============ SLIDE 4 · ACTIVE BUILDS ============ -->
+  <section class="card" id="builds" aria-label="Active builds">
+    <div class="top">
+      <div class="wrap">
+        <p class="lbl">.ACTIVE-BUILDS</p>
+        <h2>I made this<br>for you!</h2>
+        <p class="sub">No hot kool aid, but some fun projects<br>I’m working on that you can beta test</p>
+        <!-- your apps: change href="..." to each app's address -->
+        <nav class="apps">
+          <a href="#builds">TASK DASHBOARD APP <img src="assets/img/arrow.svg" alt=""></a>
+          <a href="#builds">BIBLE LEARNING APP <img src="assets/img/arrow.svg" alt=""></a>
+        </nav>
+      </div>
+      <!-- the scrolling ticker; what it says is set in assets/js/settings.js (DOING) -->
+      <div class="tick" aria-hidden="true"><span class="run" id="run"></span></div>
+    </div>
+  </section>
+
+
+  <!-- ============ SLIDE 5 · WORK TOGETHER ============ -->
+  <section class="card" id="ideas" aria-label="Tell me your ideas">
+    <div class="wrap">
+      <h2>We should<br>work together</h2>
+      <a class="btn" href="#ideas">TELL ME UR IDEAS</a>   <!-- change href to your email, e.g. mailto:you@example.com -->
+    </div>
+    <div class="me" aria-hidden="true">
+      <img src="assets/img/me-noeyes.svg" alt="">
+      <span data-art="meEyes"></span>  <!-- the moving eyes (drawn by assets/js/art.js) -->
+    </div>
+  </section>
+
+
+  <!-- The wind-blown strands. data-color sets each one's colour. -->
+  <canvas class="wind seam" id="seam1" data-color="#f46036" data-anchor="left"></canvas>  <!-- orange: slide 1 into slide 2 -->
+  <canvas class="wind seam" id="seam2" data-color="#072ac8" data-anchor="left"></canvas>  <!-- blue: slide 4 into slide 5 -->
+
+</main>
+
+<!-- scripts: settings first, then the parts that use them -->
+<script src="assets/js/settings.js"></script>
+<script src="assets/js/strands.js"></script>
+<script src="assets/js/art.js"></script>
+<script src="assets/js/jp.js"></script>
+<script src="assets/js/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "thread": "me",
+  "title": "What I've been working on",
+  "date": "2026-12-10T19:00:00",
+  "description": "A quick update on the projects on my desk this month.",
+  "body": [
+    {
+      "type": "text",
+      "text": "Sample post. Delete me from /admin once you've made a real one."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "thread": "coffee",
+  "title": "Vanilla cortado",
+  "date": "2026-12-12T08:15:00",
+  "description": "This is a cortado with only 15 grams of syrup, I pulled the shot for 35 seconds.\n\nThe pour was solid, but not great. Thoughts?",
+  "body": [
+    {
+      "type": "text",
+      "text": "Sample post. Delete me from /admin once you've made a real one."
+    }
+  ]
+}

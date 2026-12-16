@@ -1,0 +1,12 @@
+{
+  "thread": "me",
+  "title": "Bible thoughts",
+  "date": "2026-12-08T07:30:00",
+  "description": "A few things that stuck with me this week.",
+  "body": [
+    {
+      "type": "text",
+      "text": "Sample post. Delete me from /admin once you've made a real one."
+    }
+  ]
+}

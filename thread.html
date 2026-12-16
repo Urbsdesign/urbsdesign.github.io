@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Operator entries</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/blog.css">
+</head>
+<body>
+<div class="page">
+  <a class="home" href="index.html#blog">← HOME</a><br>
+  <span class="jp" lang="ja" data-jp="h1.title">オペレーターエントリー</span>
+  <h1 class="title"><a href="thread.html">Operator<br>entries</a></h1>
+  <nav class="tabs" id="tabs" aria-label="Threads"></nav>
+  <main class="feed" id="feed" aria-live="polite"></main>
+  <footer><a href="privacy.html">PRIVACY</a></footer>
+</div>
+<script src="assets/js/jp.js"></script>
+<script src="assets/js/blog.js"></script>
+<script>
+'use strict';
+(() => {
+  const { el, color, photosOf, postUrl, threadUrl, load, tabs, followButton, strip, commentLabel } = Blog;
+  const feed = document.getElementById('feed');
+  const want = new URLSearchParams(location.search).get('t');
+
+  load().then(({ threads, byId, posts, comments }) => {
+    const cur = byId[want] || null;
+    document.title = (cur ? cur.title + ' · ' : '') + 'Operator entries';
+    tabs(threads, cur);
+
+    const list = posts.filter(p => !cur || p.thread === cur.id);
+    if (!list.length) { feed.append(el('p', { className: 'empty' }, 'No posts yet. Check back soon =)')); return; }
+    list.forEach((p, n) => {
+      const t = byId[p.thread];
+      const card = el('article', { className: 'card', style: `--pc:${color(t)}`, 'data-follow': t.id });
+      const photos = photosOf(p.photos);
+      if (photos.length) {
+        const s = strip(photos, p.title, n < 2);
+        const box = el('a', { className: 'photos', href: postUrl(p), 'aria-label': p.title }, s);
+        if (photos.length > 1) {
+          const count = el('span', { className: 'count', 'aria-hidden': 'true' }, `1/${photos.length}`);
+          s.addEventListener('scroll', () => { count.textContent = `${Math.round(s.scrollLeft / (s.clientWidth + 16)) + 1}/${photos.length}`; }, { passive: true });
+          box.append(count);
+        }
+        card.append(box);
+      }
+      const nComments = (comments[p.id] || []).length;
+      card.append(
+        el('a', { className: 'label', href: threadUrl(t) }, t.title),
+        el('h2', {}, el('a', { href: postUrl(p) }, p.title)),
+        el('p', {}, p.description),
+        el('div', { className: 'actions' },
+          el('a', { className: 'chip fill', href: postUrl(p) + '#comments' }, commentLabel(nComments)),
+          followButton(t)));
+      feed.append(card);
+    });
+  }).catch(() => feed.append(el('p', { className: 'empty' }, 'Posts couldn’t load. Try again in a sec.')));
+})();
+</script>
+</body>
+</html>

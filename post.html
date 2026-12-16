@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Operator entries</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/blog.css">
+</head>
+<body>
+<div class="page">
+  <a class="home" href="index.html#blog">← HOME</a><br>
+  <span class="jp" lang="ja" data-jp="h1.title">オペレーターエントリー</span>
+  <h1 class="title"><a href="thread.html">Operator<br>entries</a></h1>
+  <nav class="tabs" id="tabs" aria-label="Threads"></nav>
+  <main id="main" aria-live="polite"></main>
+  <footer><a href="privacy.html">PRIVACY</a></footer>
+</div>
+<script src="assets/js/jp.js"></script>
+<script src="assets/js/blog.js"></script>
+<script>
+'use strict';
+(() => {
+  const { el, color, fmt, photosOf, postUrl, load, tabs, followButton, strip, comments, commentLabel } = Blog;
+  const main = document.getElementById('main');
+  const id = new URLSearchParams(location.search).get('p');
+  const ARROW = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 14 14'); s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6"/>'; return s; };
+
+  load().then(({ threads, byId, posts, comments: cm }) => {
+    const p = posts.find(x => x.id === id);
+    if (!p) { tabs(threads, null); main.append(el('p', { className: 'empty' }, 'That post isn’t here anymore.')); return; }
+    const t = byId[p.thread];
+    document.title = p.title + ' · Operator entries';
+    tabs(threads, t);
+
+    const art = el('article', { className: 'post', style: `--pc:${color(t)}`, 'data-follow': t.id },
+      el('h2', {}, p.title),
+      el('p', { className: 'text' }, p.description));
+    // the body: text, photos and videos in the order they were stacked in the editor
+    for (const b of p.blocks || []) {
+      if (b.type === 'text') art.append(el('p', { className: 'text' }, b.text));
+      else if (b.type === 'photos') {
+        const ph = photosOf(b.photos);
+        if (ph.length) art.append(el('div', { className: 'gallery' + (ph.length === 1 ? ' one' : '') }, strip(ph, p.title, false)));
+      } else if (b.type === 'video' && b.video && /^[A-Za-z0-9_-]{4,12}$/.test(b.video.id) && ['youtube', 'vimeo'].includes(b.video.kind)) {
+        // the video only loads from YouTube/Vimeo after a tap, so visitors aren't tracked just by opening the page
+        const v = b.video, wrap = el('div', { className: 'video' });
+        const btn = el('button', { type: 'button' }, el('span', {}, '▶ PLAY VIDEO'), el('small', {}, 'Loads from ' + (v.kind === 'youtube' ? 'YouTube' : 'Vimeo')));
+        btn.addEventListener('click', () => wrap.replaceChildren(el('iframe', {
+          src: v.kind === 'youtube' ? `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0` : `https://player.vimeo.com/video/${v.id}?autoplay=1&dnt=1`,
+          title: p.title, allow: 'autoplay; fullscreen; picture-in-picture', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin' })));
+        wrap.append(btn); art.append(wrap);
+      }
+    }
+    const list = cm[p.id] || [];
+    const toggle = el('button', { type: 'button', className: 'chip fill' }, commentLabel(list.length));
+    art.append(el('div', { className: 'actions' }, toggle, followButton(t), el('span', { className: 'label', style: 'margin-left:auto;align-self:center;color:var(--dim)' }, fmt(p.date))));
+    art.append(comments(p, list, toggle));
+    main.append(art);
+
+    // more from this thread (or the newest posts if it's the only one)
+    let more = posts.filter(x => x.thread === p.thread && x.id !== p.id);
+    if (!more.length) more = posts.filter(x => x.id !== p.id);
+    if (more.length) main.append(el('nav', { className: 'more', 'aria-label': 'More posts' },
+      ...more.slice(0, 6).map(x => { const a = el('a', { href: postUrl(x) }, el('span', {}, x.title)); a.append(ARROW()); return a; })));
+
+    if (location.hash === '#comments') { toggle.click(); document.getElementById('comments').scrollIntoView(); }
+  }).catch(() => main.append(el('p', { className: 'empty' }, 'This post couldn’t load. Try again in a sec.')));
+})();
+</script>
+</body>
+</html>
