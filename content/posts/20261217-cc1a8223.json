@@ -1,0 +1,18 @@
+{
+  "thread": "creative",
+  "title": "Test Entry",
+  "description": "This is a test entry, im going to add a photo too",
+  "body": [
+    {
+      "type": "photos",
+      "photos": [
+        "/media/posts/Screenshot 2026-12-14 at 3.14.22 PM.webp"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "This is a photo i shot in colorado of my brother, ive been editing it for a book project for a friend."
+    }
+  ],
+  "date": "2026-12-16T21:03:00"
+}
