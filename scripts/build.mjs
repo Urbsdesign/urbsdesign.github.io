@@ -33,7 +33,8 @@ for (const t of JSON.parse(readFileSync(join(ROOT, 'content/threads.json'), 'utf
 if (!threads.length) throw new Error('No usable threads in content/threads.json');
 const ids = new Set(threads.map(t => t.id));
 
-const PHOTO = /^\/?(media\/posts\/[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(?:webp|jpe?g|png|gif|avif))$/i;
+// photo names may have spaces and other letters ("Screenshot 2026-12-14 at 3.14.22 PM.webp"), but no folders
+const PHOTO = /^\/?(media\/posts\/[\p{L}\p{N}_][\p{L}\p{N} ._()+,'&-]{0,150}\.(?:webp|jpe?g|png|gif|avif))$/iu;
 const DATE = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 
 // Only YouTube and Vimeo, reduced to an id, so the site never embeds an arbitrary link
@@ -69,7 +70,7 @@ for (const file of readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
       const m = typeof ph === 'string' && ph.match(PHOTO);
       if (!m) { warn(`${file}: left out photo "${ph}" (not an uploaded photo)`); continue; }
       if (!existsSync(join(ROOT, m[1]))) { warn(`${file}: photo ${m[1]} is missing`); continue; }
-      out.push(m[1]);
+      out.push(encodeURI(m[1]));   // spaces become %20 so the address always works
     }
     return out.slice(0, 10);
   };

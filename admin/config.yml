@@ -22,6 +22,7 @@ public_folder: /media/posts
 media_libraries:
   default:
     config:
+      slugify_filename: true   # "Screenshot 2026-12-14 at 3.14.22 PM" is saved as screenshot-2026-12-14-at-3-14-22-pm
       transformations:
         raster_image:
           format: webp

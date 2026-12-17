@@ -16,7 +16,8 @@ const Blog = (() => {
   const COLORS = new Set(['pink', 'violet', 'blue', 'orange', 'amber']);
   const color = t => `var(--${COLORS.has(t.blog) ? t.blog : 'pink'})`;
   const fmt = d => { const [y, m, dd] = d.split('-'); return `${m}/${dd}/${y.slice(2)}`; };
-  const PHOTO = /^media\/posts\/[A-Za-z0-9][A-Za-z0-9._-]*\.(webp|jpe?g|png|gif|avif)$/i;
+  // only photos from your own media/posts folder; names may hold %20-style codes (spaces etc.), never a folder
+  const PHOTO = /^media\/posts\/(?!.*%(?:2f|5c))(?:[A-Za-z0-9._()+,'&-]|%[0-9A-F]{2})+\.(webp|jpe?g|png|gif|avif)$/i;
   const photosOf = list => (list || []).filter(src => PHOTO.test(src));
   const postUrl = p => 'post.html?p=' + encodeURIComponent(p.id);
   const threadUrl = t => t ? 'thread.html?t=' + encodeURIComponent(t.id) : 'thread.html';
@@ -37,7 +38,11 @@ const Blog = (() => {
     nav.append(el('a', { href: 'thread.html', 'data-all': true, style: '--tc:var(--pink)', 'aria-current': !cur && 'page' }, 'ALL THREADS'),
       ...threads.map(t => el('a', { href: threadUrl(t), style: `--tc:${color(t)}`, 'aria-current': cur === t && 'page' }, t.tab || t.title)));
     const on = nav.querySelector('[aria-current]');
-    if (on && on.offsetLeft + on.offsetWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - 20;
+    // start with the row lined up with the title; slide it only if the current tab would be cut off on the right
+    if (on) {
+      const n = nav.getBoundingClientRect(), r = on.getBoundingClientRect(), pad = parseFloat(getComputedStyle(nav).paddingRight) || 0;
+      if (r.right > n.right - pad) nav.scrollLeft += r.right - (n.right - pad);
+    }
   }
 
   // Follow is remembered on this device only for now; it becomes the "get notified" signup later
