@@ -52,7 +52,7 @@ class Pager {
     el.style.touchAction = 'none';               // swipes on a slider are handled below
     let spent = false, acc = 0, lastWheel = 0;   // trackpad: one card per sideways swipe, its momentum ignored
     el.addEventListener('wheel', e => {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      if (Math.abs(e.deltaX) <= 1.4 * Math.abs(e.deltaY)) return;   // only a clearly sideways trackpad swipe moves the cards
       e.preventDefault();
       const now = performance.now();
       if (now - lastWheel > 220) { spent = false; acc = 0; }
@@ -87,7 +87,7 @@ const pagers = new Map([...document.querySelectorAll('.fan, .threads')].map(el =
 /* wheel and trackpad: the first push of a gesture turns the page; the rest of that gesture (trackpad inertia) is ignored */
 let spent = false, acc = 0, lastWheel = 0;
 deck.addEventListener('wheel', e => {
-  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;     // sideways scroll in carousels
+  if (Math.abs(e.deltaX) > 1.4 * Math.abs(e.deltaY) && e.target.closest('.fan, .threads')) return;     // sideways swipe on a slider: the slider takes it
   e.preventDefault();
   const now = performance.now(), dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? pageH() : 1);
   if (now - lastWheel > 220) { spent = false; acc = 0; }    // a pause means a new gesture
@@ -110,7 +110,13 @@ deck.addEventListener('touchstart', e => {
 deck.addEventListener('touchmove', e => {
   if (!touch) return;
   const t = e.touches[0], dx = t.clientX - touch.x, dy = t.clientY - touch.y, now = performance.now();
-  if (!touch.axis && Math.hypot(dx, dy) > 8) touch.axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
+  // decide which way the swipe goes once it has moved a little. Up/down wins unless the swipe is clearly sideways,
+  // so a thumb swipe that curves (common over the big work cards) still turns the page.
+  if (!touch.axis && Math.hypot(dx, dy) > 14) touch.axis = touch.car && Math.abs(dx) > 1.4 * Math.abs(dy) ? 'x' : 'y';
+  // a thumb swipe often starts with a sideways curve, then goes up: once it's clearly vertical, put the card back and turn the page instead
+  if (touch.axis === 'x' && touch.car && Math.abs(dy) > 36 && Math.abs(dy) > 1.2 * Math.abs(dx)) {
+    touch.car.el.scrollLeft = touch.left; touch.axis = 'y';
+  }
   if (touch.axis === 'x' && touch.car) {          // follow the finger sideways
     touch.xtrail.push([now, t.clientX]);
     while (touch.xtrail.length > 2 && now - touch.xtrail[0][0] > 100) touch.xtrail.shift();
@@ -185,6 +191,15 @@ const step = d => { const pg = pagers.get(fan); pg.go(pg.index() + d); };
   // the moving parts get their own groups so they can drift, rise and slosh
   async function loadIcons(threads) {
     await Promise.all(threads.map(async t => {
+      // a new thread without its animated sign yet: its uploaded drawing glows in the sign colour, or a blank neon frame with its first letter
+      if (!t.anim) {
+        const id = 'glow-' + esc(t.id), k = Number(t.glow) || 1;
+        const glow = `<filter id="${id}" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${4 * k}" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="${12 * k}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+        icons[t.id] = t.drawing
+          ? `<span class="ico ico-draw" style="-webkit-mask-image:url('${esc(t.drawing)}');mask-image:url('${esc(t.drawing)}')" aria-hidden="true"></span>`
+          : `<svg class="ico" viewBox="0 0 400 380" aria-hidden="true">${glow}<g filter="url(#${id})" fill="none" stroke="currentColor" stroke-width="10"><rect x="40" y="30" width="320" height="320" rx="44"/><text x="200" y="236" text-anchor="middle" fill="currentColor" stroke="none" style="font:400 190px var(--wide)">${esc([...t.title][0] || '')}</text></g></svg>`;
+        return;
+      }
       try {
         const a = await (await fetch(t.anim)).json();
         const id = 'glow-' + esc(t.id), k = Number(t.glow) || 1, P = a.parts;

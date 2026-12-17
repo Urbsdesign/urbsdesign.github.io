@@ -11,7 +11,26 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const warn = msg => console.warn(`::warning::${msg}`);
 
-const { threads } = JSON.parse(readFileSync(join(ROOT, 'content/threads.json'), 'utf8'));
+// Threads, as edited under Threads in /admin. Each one is checked; anything odd is fixed or left out.
+const SIGN = new Set(['pink', 'violet', 'amber', 'orange', 'cyan', 'mint', 'blue']);
+const FEED = new Set(['pink', 'violet', 'orange', 'amber', 'blue']);
+const SIGN_FILE = /^assets\/threads\/[a-z0-9-]{1,40}\.(?:json|svg)$/;
+const DRAWING = /^\/?(media\/threads\/[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(?:webp|png|svg|gif|avif))$/i;
+const threads = [];
+for (const t of JSON.parse(readFileSync(join(ROOT, 'content/threads.json'), 'utf8')).threads || []) {
+  const s = v => (typeof v === 'string' ? v.trim() : '');
+  const id = s(t?.id), title = s(t?.title).slice(0, 40);
+  if (!/^[a-z0-9][a-z0-9-]{0,29}$/.test(id) || threads.some(x => x.id === id)) { warn(`Skipped thread "${id}": odd or repeated link name`); continue; }
+  if (!title) { warn(`Skipped thread "${id}": no name`); continue; }
+  const out = { id, title, tab: s(t.tab).slice(0, 20) || title, color: SIGN.has(t.color) ? t.color : 'pink', blog: FEED.has(t.blog) ? t.blog : 'pink',
+    order: threads.length + 1 };   // the order in the list (drag to change it in /admin) sets both the signs and the tabs
+  for (const k of ['anim', 'icon']) if (SIGN_FILE.test(s(t[k])) && existsSync(join(ROOT, t[k]))) out[k] = s(t[k]);
+  const m = s(t.drawing).match(DRAWING);
+  if (m && existsSync(join(ROOT, m[1]))) out.drawing = m[1]; else if (s(t.drawing)) warn(`Thread "${id}": drawing ${t.drawing} not found`);
+  if (typeof t.glow === 'number' && t.glow >= 0.1 && t.glow <= 2) out.glow = t.glow;
+  threads.push(out);
+}
+if (!threads.length) throw new Error('No usable threads in content/threads.json');
 const ids = new Set(threads.map(t => t.id));
 
 const PHOTO = /^\/?(media\/posts\/[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(?:webp|jpe?g|png|gif|avif))$/i;

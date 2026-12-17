@@ -59,7 +59,7 @@ Every post has the same parts:
 
 | In the editor | Where it shows up |
 |---|---|
-| **Thread**: Coffee exploration, What's up, or Creative ideas | Which tab it's under, and its color |
+| **Thread**: Brewing, Journal, Sketchbook or Meditations (you can rename or add these under **Threads**) | Which tab it's under, and its color |
 | **Title** | Big title on the feed and the post page. It's also the ↗ button under other posts. |
 | **Short description** | The few lines on the feed, and the opening lines of the post |
 | **More** (optional): stack of blocks | The rest of the post page, in the order you stack them |
@@ -72,7 +72,7 @@ The blocks under **More** are how you put photos anywhere in the post. Tap **Add
 
 Drag blocks to reorder them, or tap ⋮ on a block to delete it. A post can be just a title and description, with no blocks at all.
 
-To post the latte, tap **Posts** → **New**. Pick **Coffee exploration**, type the title and a short description, add a **Photos** block and choose your shots, then tap **Save**. It's live in about a minute. The same editor works from your computer at the same address.
+To post the latte, tap **Posts** → **New**. Pick **Brewing**, type the title and a short description, add a **Photos** block and choose your shots, then tap **Save**. It's live in about a minute. The same editor works from your computer at the same address.
 
 Before you share your site, delete the 4 sample posts: open each one → ⋮ menu → **Delete**.
 

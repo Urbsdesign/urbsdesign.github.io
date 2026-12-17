@@ -44,13 +44,14 @@ collections:
     fields:
       - name: thread
         label: Thread
-        widget: select
-        options:
-          - { label: Coffee exploration, value: coffee }
-          - { label: What's up, value: me }
-          - { label: Creative ideas, value: creative }
-          - { label: Meditations, value: meditations }
-        default: coffee
+        widget: relation           # the list of threads comes from Threads (below), so new ones show up here on their own
+        collection: threads
+        file: threads
+        value_field: threads.*.id
+        display_fields: [threads.*.title]
+        search_fields: [threads.*.title]
+        dropdown_threshold: 20
+        hint: Which thread this goes under. Add or rename threads under Threads.
 
       - name: title
         label: Title
@@ -96,3 +97,87 @@ collections:
         label: Date
         widget: datetime
         default: "{{now}}"
+
+  # ---- Threads: the neon signs on the home page and the tabs on the blog ----
+  - name: threads
+    label: Threads
+    description: Rename, recolour or reorder your threads, or add a new one. Drag them to change their order, which sets both the signs on the home page and the tabs on the blog.
+    editor: { preview: false }
+    files:
+      - name: threads
+        label: Threads
+        file: /content/threads.json
+        format: json
+        fields:
+          - name: threads
+            label: Threads
+            label_singular: thread
+            widget: list
+            min: 1
+            max: 12
+            summary: "{{fields.title}}"
+            fields:
+              - name: title
+                label: Name on the sign
+                widget: string
+                hint: e.g. "BREWING". The Japanese label under it writes itself.
+                pattern: ['^.{1,40}$', 'Up to 40 characters']
+              - name: tab
+                label: Tab name on the blog
+                widget: string
+                hint: A short version for the tab bar, e.g. "COFFEE".
+                pattern: ['^.{1,20}$', 'Up to 20 characters']
+              - name: id
+                label: Link name
+                widget: string
+                hint: "Lowercase letters, numbers and dashes, e.g. film-notes. It's part of the thread's web address. Pick it once: changing it later hides that thread's posts."
+                pattern: ['^[a-z0-9][a-z0-9-]{0,29}$', 'Lowercase letters, numbers and dashes only (up to 30)']
+              - name: color
+                label: Sign colour
+                widget: select
+                default: pink
+                options:
+                  - { label: Vice pink, value: pink }
+                  - { label: Violet, value: violet }
+                  - { label: Neon orange, value: amber }
+                  - { label: Orange, value: orange }
+                  - { label: Cyan, value: cyan }
+                  - { label: Mint, value: mint }
+                  - { label: Blue, value: blue }
+              - name: blog
+                label: Feed colour
+                widget: select
+                hint: The colour of this thread's tab, titles and buttons on the blog pages.
+                default: pink
+                options:
+                  - { label: Pink, value: pink }
+                  - { label: Violet, value: violet }
+                  - { label: Orange, value: orange }
+                  - { label: Amber, value: amber }
+                  - { label: Blue, value: blue }
+              - name: drawing
+                label: Sign drawing (for a new thread)
+                widget: image
+                required: false
+                media_folder: /media/threads
+                public_folder: /media/threads
+                hint: "Lines on a see-through background (PNG or SVG). It glows in the sign colour right away. Send it to Claude too, to have it traced and animated like your other signs."
+              - name: anim
+                label: Animated sign (Claude fills this in)
+                widget: string
+                required: false
+                hint: Leave as is.
+              - name: icon
+                label: Sign picture (Claude fills this in)
+                widget: string
+                required: false
+                hint: Leave as is.
+              - name: glow
+                label: Glow strength
+                widget: number
+                value_type: float
+                required: false
+                min: 0.1
+                max: 2
+                step: 0.1
+                hint: Optional. 1 is normal; lower is softer.

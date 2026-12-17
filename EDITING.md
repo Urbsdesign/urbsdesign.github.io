@@ -84,7 +84,11 @@ Sizes are written `calc(85 * var(--d))`, meaning 85 px in the Figma frame.
 Same file, **PHONE LAYOUT** section. Sizes are written `calc(45 * var(--u))`, meaning 45 px in the 402-wide Figma phone frame.
 
 **Blog threads and posts**
-Use the phone editor at `/admin` (see SETUP.md). The neon signs, dates and Japanese labels update on their own.
+Posts: use the phone editor at `/admin` (see SETUP.md). Dates and Japanese labels update on their own.
+Threads live in two places, and both must match:
+1. `content/threads.json`: one block per thread (id, title, tab name, colours, neon sign files). Their order in the file is the order of the signs and the tabs..
+2. `admin/config.yml`: the Thread dropdown under `options:`, where `value` is the thread's id.
+A brand-new thread also needs its neon sign drawing in `assets/threads/` (icon-ID.svg and anim-ID.json). Easiest is to send Claude a drawing.
 
 ---
 

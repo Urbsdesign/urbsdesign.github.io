@@ -6,12 +6,12 @@
   'use strict';
   const WORDS = {
     about: 'アバウト', active: 'アクティブ', and: 'アンド', app: 'アプリ', apps: 'アプリ', art: 'アート', blog: 'ブログ', book: 'ブック', books: 'ブックス',
-    brew: 'ブリュー', build: 'ビルド', builds: 'ビルド', camera: 'カメラ', church: 'チャーチ', code: 'コード', coffee: 'コーヒー', creative: 'クリエイティブ',
+    brew: 'ブリュー', brewing: 'ブリューイング', build: 'ビルド', builds: 'ビルド', camera: 'カメラ', church: 'チャーチ', code: 'コード', coffee: 'コーヒー', creative: 'クリエイティブ',
     daily: 'デイリー', dashboard: 'ダッシュボード', design: 'デザイン', designer: 'デザイナー', entries: 'エントリー', entry: 'エントリー', espresso: 'エスプレッソ',
     exploration: 'エクスプロレーション', faith: 'フェイス', family: 'ファミリー', film: 'フィルム', food: 'フード', for: 'フォー', garden: 'ガーデン', hello: 'ハロー',
-    home: 'ホーム', hub: 'ハブ', idea: 'アイデア', ideas: 'アイデア', journal: 'ジャーナル', latte: 'ラテ', life: 'ライフ', me: 'ミー', music: 'ミュージック', my: 'マイ',
+    home: 'ホーム', hub: 'ハブ', idea: 'アイデア', ideas: 'アイデア', journal: 'ジャーナル', meditation: 'メディテーション', meditations: 'メディテーション', latte: 'ラテ', life: 'ライフ', me: 'ミー', music: 'ミュージック', my: 'マイ',
     nashville: 'ナッシュビル', new: 'ニュー', notes: 'ノート', of: 'オブ', operator: 'オペレーター', photo: 'フォト', photos: 'フォト', post: 'ポスト', posts: 'ポスト',
-    project: 'プロジェクト', projects: 'プロジェクト', random: 'ランダム', studio: 'スタジオ', tech: 'テック', the: 'ザ', thoughts: 'ソーツ', travel: 'トラベル',
+    project: 'プロジェクト', projects: 'プロジェクト', random: 'ランダム', sketch: 'スケッチ', sketchbook: 'スケッチブック', studio: 'スタジオ', tech: 'テック', the: 'ザ', thoughts: 'ソーツ', travel: 'トラベル',
     up: 'アップ', update: 'アップデート', updates: 'アップデート', what: 'ワット', "what's": 'ワッツ', whats: 'ワッツ', with: 'ウィズ', work: 'ワーク', you: 'ユー'
   };
   // sound-spelling for words not in the list: rough English pronunciation, then Japanese syllables

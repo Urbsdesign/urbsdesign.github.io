@@ -1,35 +1,32 @@
 {
   "threads": [
     {
-      "id": "creative",
-      "title": "CREATIVE IDEAS",
-      "icon": "assets/threads/icon-creative.svg",
-      "color": "violet",
-      "anim": "assets/threads/anim-creative.json",
-      "tab": "CREATIVE",
-      "blog": "orange",
-      "order": 3
-    },
-    {
       "id": "coffee",
-      "title": "COFFEE EXPLORATION",
+      "title": "BREWING",
       "icon": "assets/threads/icon-coffee.svg",
       "color": "pink",
       "anim": "assets/threads/anim-coffee.json",
-      "tab": "COFFEE",
-      "blog": "violet",
-      "order": 1
+      "tab": "BREWING",
+      "blog": "violet"
     },
     {
       "id": "me",
-      "title": "WHAT’S UP WITH ME",
+      "title": "JOURNAL",
       "icon": "assets/threads/icon-me.svg",
       "color": "amber",
       "glow": 0.2,
       "anim": "assets/threads/anim-me.json",
-      "tab": "WHAT’S UP",
-      "blog": "blue",
-      "order": 2
+      "tab": "JOURNAL",
+      "blog": "blue"
+    },
+    {
+      "id": "creative",
+      "title": "SKETCHBOOK",
+      "icon": "assets/threads/icon-creative.svg",
+      "color": "violet",
+      "anim": "assets/threads/anim-creative.json",
+      "tab": "SKETCHBOOK",
+      "blog": "orange"
     },
     {
       "id": "meditations",
@@ -38,8 +35,7 @@
       "color": "pink",
       "anim": "assets/threads/anim-meditations.json",
       "tab": "MEDITATIONS",
-      "blog": "pink",
-      "order": 4
+      "blog": "pink"
     }
   ]
 }
