@@ -45,14 +45,41 @@ const Blog = (() => {
     }
   }
 
-  // Follow is remembered on this device only for now; it becomes the "get notified" signup later
+  // Follow: with a Buttondown username in settings.js, it opens a small email signup (one list for all posts;
+  // the thread they signed up from is saved with them). Without one, it's remembered on this device only.
   const followed = id => { try { return localStorage.getItem('follow:' + id) === '1'; } catch { return false; } };
+  const remember = (id, on) => {
+    try { localStorage.setItem('follow:' + id, on ? '1' : '0'); } catch {}
+    document.querySelectorAll(`[data-follow="${id}"] .chip[data-follow-btn]`).forEach(x => { x.setAttribute('aria-pressed', String(on)); x.textContent = on ? 'FOLLOWING' : 'FOLLOW'; });
+  };
+  const DEMO = typeof NEWSLETTER === 'string' && NEWSLETTER === '(preview)';   // shows the signup without sending anything
+  const LIST = DEMO ? 'preview' : typeof NEWSLETTER === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(NEWSLETTER) ? NEWSLETTER : '';
+  let boxes = 0;
+  function followBox(t, btn) {
+    const id = 'fb' + (++boxes);
+    const email = el('input', { type: 'email', name: 'email', id: id + 'e', required: true, autocomplete: 'email', placeholder: 'you@email.com' });
+    const form = el('form', { className: 'follow-box', id, action: 'https://buttondown.com/api/emails/embed-subscribe/' + encodeURIComponent(LIST), method: 'post', target: '_blank' },
+      el('label', { htmlFor: id + 'e' }, 'Get new posts by email'),
+      el('div', { className: 'row' }, email, el('button', { type: 'submit', className: 'chip fill' }, 'FOLLOW')),
+      el('input', { type: 'hidden', name: 'metadata__thread', value: t.id }),   // which thread they followed from (shows on their subscriber page)
+      el('input', { type: 'hidden', name: 'embed', value: '1' }),
+      el('p', { className: 'note' }, 'An email when I post something new. Unsubscribe anytime.'));
+    form.addEventListener('submit', e => { if (DEMO) e.preventDefault(); setTimeout(() => {
+      remember(t.id, true);
+      form.replaceChildren(el('p', { className: 'done' }, 'Almost done: check your email and tap the link to confirm.'));
+    }, 0); });
+    btn.setAttribute('aria-controls', id);
+    return form;
+  }
   function followButton(t) {
-    const b = el('button', { type: 'button', className: 'chip', 'aria-pressed': String(followed(t.id)) }, followed(t.id) ? 'FOLLOWING' : 'FOLLOW');
+    const b = el('button', { type: 'button', className: 'chip', 'data-follow-btn': true, 'aria-pressed': String(followed(t.id)) }, followed(t.id) ? 'FOLLOWING' : 'FOLLOW');
     b.addEventListener('click', () => {
-      const on = b.getAttribute('aria-pressed') !== 'true';
-      try { localStorage.setItem('follow:' + t.id, on ? '1' : '0'); } catch {}
-      document.querySelectorAll(`[data-follow="${t.id}"] .chip[aria-pressed]`).forEach(x => { x.setAttribute('aria-pressed', String(on)); x.textContent = on ? 'FOLLOWING' : 'FOLLOW'; });
+      if (!LIST) return remember(t.id, b.getAttribute('aria-pressed') !== 'true');
+      const host = b.closest('[data-follow]'), open = host.querySelector(':scope > .follow-box');
+      if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+      const box = followBox(t, b);
+      b.closest('.actions').after(box); b.setAttribute('aria-expanded', 'true');
+      box.querySelector('input[type=email]')?.focus();
     });
     return b;
   }
@@ -65,9 +92,9 @@ const Blog = (() => {
     return s;
   }
 
-  // comments: new ones go to COMMENTS_API and wait for your approval.
-  // Until that service is set up, the form only shows what it will look like.
-  const COMMENTS_API = '';
+  // comments: new ones go to your Cloudflare helper (COMMENTS_URL in settings.js) and wait for your approval in /admin.
+  // Until it's set, posts say comments are coming soon, so nobody types a comment that goes nowhere.
+  const COMMENTS_API = typeof COMMENTS_URL === 'string' && /^https:\/\/[a-z0-9.-]+\.workers\.dev\/?$/i.test(COMMENTS_URL) ? COMMENTS_URL : '';
   const day = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${String(d.getFullYear()).slice(2)}`; };
   const item = (c, mine) => el('li', { className: 'cm-item' + (mine ? ' mine' : '') },
     el('b', {}, c.name || 'ANONYMOUS'), el('time', {}, day(c.date)), mine && el('span', { className: 'pend' }, 'WAITING FOR APPROVAL'), el('p', {}, c.text));
@@ -82,21 +109,19 @@ const Blog = (() => {
       el('label', { htmlFor: 'cm-name' }, 'Name'), name, el('label', { htmlFor: 'cm-text' }, 'Comment'), text,
       el('div', { className: 'hp' }, hp),
       el('div', { className: 'cm-row' }, el('span', { className: 'cm-note' }, 'No account or email needed. Comments show up after I approve them.'), send));
-    const body = el('div', { className: 'cm-body', id: 'comments', hidden: true }, list.length ? ul : el('p', { className: 'cm-none' }, 'No comments yet. Be the first =)'), form);
+    const body = el('div', { className: 'cm-body', id: 'comments', hidden: true }, list.length ? ul : el('p', { className: 'cm-none' }, COMMENTS_API ? 'No comments yet. Be the first =)' : 'Comments are coming soon =)'), COMMENTS_API && form);
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const c = { name: name.value.trim().slice(0, 40), text: text.value.trim().slice(0, 1000), date: new Date().toISOString() };
       if (!c.text || hp.value) return;
       send.disabled = true;
       try {
-        if (COMMENTS_API) {
-          const r = await fetch(COMMENTS_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ post: p.id, name: c.name, text: c.text, website: hp.value }) });
-          if (!r.ok) throw new Error();
-        }
+        const r = await fetch(COMMENTS_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ post: p.id, name: c.name, text: c.text, website: hp.value }) });
+        if (!r.ok) { const m = (await r.json().catch(() => ({}))).msg; throw new Error(m); }
         body.querySelector('.cm-none')?.replaceWith(ul);
         ul.append(item(c, true));
         form.replaceWith(el('p', { className: 'cm-thanks' }, 'Thanks! Your comment shows up for everyone once I approve it.'));
-      } catch { send.disabled = false; send.textContent = 'TRY AGAIN'; }
+      } catch (err) { send.disabled = false; send.textContent = 'TRY AGAIN'; if (err.message) form.querySelector('.cm-note').textContent = err.message; }
     });
     toggle.setAttribute('aria-controls', 'comments');
     toggle.setAttribute('aria-expanded', 'false');

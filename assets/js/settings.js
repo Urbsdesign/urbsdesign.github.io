@@ -32,3 +32,15 @@ const DOING = [
 
 // how fast the ticker slides, in pixels per second (on phones)
 const TICKER_SPEED = 60;
+
+
+/* ---------- 3. FOLLOW BY EMAIL (blog) ----------
+   Your Buttondown username, e.g. 'urbsdesign' (from buttondown.com/urbsdesign).
+   While it's empty, Follow only remembers on the visitor's own device. */
+const NEWSLETTER = 'urbsdesign';
+
+
+/* ---------- 4. COMMENTS (blog) ----------
+   The web address of your Cloudflare comments helper, e.g. 'https://comments.yourname.workers.dev'.
+   While it's empty, posts say comments are coming soon instead of showing the comment box. */
+const COMMENTS_URL = 'https://comments.urbsdesignco.workers.dev';

@@ -247,11 +247,11 @@ const step = d => { const pg = pagers.get(fan); pg.go(pg.index() + d); };
           <b>${esc(t.title)}</b>
           <small>${last ? 'LAST UPD: ' + fmt(last) : 'NO POSTS YET'}</small>
         </a>
-        <a class="follow" href="thread.html?t=${encodeURIComponent(t.id)}" aria-label="Follow ${esc(t.title)}">FOLLOW</a>
+        <a class="follow" href="thread.html?t=${encodeURIComponent(t.id)}#follow" aria-label="Follow ${esc(t.title)}">FOLLOW</a>
       </div>`;
     }).join('');
   }
-  fetch('assets/blog.json').then(r => r.json()).then(async data => { await loadIcons(data.threads); render(data); }).catch(() => { box.textContent = 'THREADS COULDN’T LOAD'; });
+  fetch('assets/blog.json', { cache: 'no-cache' }).then(r => r.json()).then(async data => { await loadIcons(data.threads); render(data); }).catch(() => { box.textContent = 'THREADS COULDN’T LOAD'; });
 }
 
 /* ---------- ticker with live Nashville time ---------- */

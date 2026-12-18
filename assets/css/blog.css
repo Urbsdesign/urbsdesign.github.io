@@ -17,6 +17,17 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .jp{display:inline-block;margin-top:14px;padding:3px 10px;border:1px solid var(--amber);border-radius:4px;color:var(--amber);font-size:11px;line-height:1.4;letter-spacing:.08em}
 h1.title{margin:6px 0 0;font:400 clamp(30px, 9.6vw, 50px)/1.05 var(--wide);color:var(--pink);text-transform:uppercase;text-shadow:0 0 4px var(--pink),0 0 14px rgba(234,68,147,.55)}
 h1.title a{text-decoration:none}
+h1.title[style*="--hc"]{color:var(--hc);text-shadow:0 0 4px var(--hc),0 0 14px color-mix(in srgb, var(--hc) 55%, transparent);font-size:min(clamp(30px, 9.6vw, 50px), calc((min(100vw, 640px) - 2 * var(--pad)) / (var(--len) * .98)));overflow-wrap:break-word}
+.intro{margin:12px 0 0;max-width:34em;font-size:16px;line-height:1.5;letter-spacing:1px;text-transform:uppercase;color:var(--text)}
+/* follow by email */
+.head-follow{max-width:34em}
+.follow-box{margin-top:14px;padding:14px;border:1.5px solid var(--pc);border-radius:8px;display:grid;gap:10px}
+.follow-box label{font-size:12px;color:var(--pc);text-transform:uppercase}
+.follow-box .row{display:flex;gap:8px}
+.follow-box input[type=email]{flex:1;min-height:44px;padding:0 12px;background:#120d18;border:1px solid #ffffff2e;border-radius:6px;color:var(--cream);font:400 16px var(--sans)}
+.follow-box .chip{min-height:44px}
+.follow-box .note,.follow-box .done{margin:0;font-size:11px;color:var(--dim);text-transform:uppercase}
+.follow-box .done{font-size:12px;color:var(--pc)}
 
 /* thread tabs */
 nav.tabs{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:22px calc(-1 * var(--pad)) 0;padding:2px var(--pad) 6px;scroll-padding-inline:var(--pad)}

@@ -4,7 +4,7 @@
 // It's strict on purpose: anything that doesn't look exactly like a post from the editor is
 // left out (with a warning in the GitHub log) instead of being shown on your site.
 
-import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,7 +22,7 @@ for (const t of JSON.parse(readFileSync(join(ROOT, 'content/threads.json'), 'utf
   const id = s(t?.id), title = s(t?.title).slice(0, 40);
   if (!/^[a-z0-9][a-z0-9-]{0,29}$/.test(id) || threads.some(x => x.id === id)) { warn(`Skipped thread "${id}": odd or repeated link name`); continue; }
   if (!title) { warn(`Skipped thread "${id}": no name`); continue; }
-  const out = { id, title, tab: s(t.tab).slice(0, 20) || title, color: SIGN.has(t.color) ? t.color : 'pink', blog: FEED.has(t.blog) ? t.blog : 'pink',
+  const out = { id, title, tab: s(t.tab).slice(0, 20) || title, description: s(t.description).slice(0, 300), color: SIGN.has(t.color) ? t.color : 'pink', blog: FEED.has(t.blog) ? t.blog : 'pink',
     order: threads.length + 1 };   // the order in the list (drag to change it in /admin) sets both the signs and the tabs
   for (const k of ['anim', 'icon']) if (SIGN_FILE.test(s(t[k])) && existsSync(join(ROOT, t[k]))) out[k] = s(t[k]);
   const m = s(t.drawing).match(DRAWING);
@@ -91,4 +91,34 @@ for (const file of readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
 posts.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time) || a.id.localeCompare(b.id));
 
 writeFileSync(join(ROOT, 'assets/blog.json'), JSON.stringify({ threads, posts }, null, 1) + '\n');
+
+// Comments: only the ones you've approved in /admin → Comments, for posts that exist. Shown as plain text.
+const comments = {};
+const cdir = join(ROOT, 'content/comments');
+if (existsSync(cdir)) for (const file of readdirSync(cdir).filter(f => f.endsWith('.json')).sort()) {
+  let c; try { c = JSON.parse(readFileSync(join(cdir, file), 'utf8')); } catch { warn(`Skipped comment ${file}: not readable`); continue; }
+  if (c?.approved !== true) continue;
+  const post = typeof c.post === 'string' ? c.post : '', text = typeof c.text === 'string' ? c.text.trim().slice(0, 1000) : '';
+  if (!text || !posts.some(p => p.id === post)) continue;
+  (comments[post] ||= []).push({ name: typeof c.name === 'string' ? c.name.trim().slice(0, 40) : '', text, date: typeof c.date === 'string' ? c.date.slice(0, 30) : '' });
+}
+for (const k in comments) comments[k].sort((a, b) => a.date.localeCompare(b.date));
+writeFileSync(join(ROOT, 'assets/comments.json'), JSON.stringify(comments, null, 1) + '\n');
+console.log(`comments.json: ${Object.values(comments).flat().length} approved comment(s)`);
 console.log(`blog.json: ${posts.length} post(s) across ${threads.length} threads`);
+
+// Feeds (RSS): one for everything and one per thread, so a newsletter service or a reader app can pick up new posts.
+const SITE = 'https://urbsdesign.github.io/';
+const x = v => String(v).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+const rfc = p => new Date(`${p.date}T${p.time || '12:00'}:00-06:00`).toUTCString();
+const feed = (title, about, link, list) => `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel><title>${x(title)}</title><link>${x(link)}</link><description>${x(about)}</description>
+${list.slice(0, 30).map(p => { const url = `${SITE}post.html?p=${encodeURIComponent(p.id)}`; const pic = p.photos[0] ? `<img src="${SITE}${p.photos[0]}" alt=""><br>` : '';
+  return `<item><title>${x(p.title)}</title><link>${x(url)}</link><guid isPermaLink="true">${x(url)}</guid><pubDate>${rfc(p)}</pubDate><description>${x(pic + x(p.description))}</description></item>`; }).join('\n')}
+</channel></rss>
+`;
+rmSync(join(ROOT, 'feeds'), { recursive: true, force: true });
+mkdirSync(join(ROOT, 'feeds'));
+writeFileSync(join(ROOT, 'feeds/all.xml'), feed('Operator entries', 'Every post from URBSDESIGN CO', `${SITE}thread.html`, posts));
+for (const t of threads) writeFileSync(join(ROOT, `feeds/${t.id}.xml`), feed(t.title, t.description || t.title, `${SITE}thread.html?t=${t.id}`, posts.filter(p => p.thread === t.id)));
+console.log(`feeds: all + ${threads.length} threads`);
